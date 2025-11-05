@@ -4,7 +4,6 @@ import pandas as pd
 from openai import OpenAI
 from collections import Counter
 import matplotlib.pyplot as plt
-import os
 import json
 
 # ---------------------------------
@@ -93,12 +92,16 @@ st.markdown("""
 # ---------------------------------
 # OPENAI CONFIG
 # ---------------------------------
-# Initialize OpenAI client with API key from environment variable
-api_key = os.getenv("OPENAI_API_KEY")
-if not api_key:
-    st.error("⚠️ OPENAI_API_KEY environment variable not set. Please set it before running the app.")
+# Initialize OpenAI client with API key from Streamlit secrets
+try:
+    api_key = st.secrets["OPENAI_API_KEY"]
+    client = OpenAI(api_key=api_key)
+except KeyError:
+    st.error("⚠️ OPENAI_API_KEY not found in Streamlit secrets. Please add it to `.streamlit/secrets.toml`")
     st.stop()
-client = OpenAI(api_key=api_key)
+except Exception as e:
+    st.error(f"⚠️ Error loading API key: {e}")
+    st.stop()
 
 # ---------------------------------
 # DATA HANDLING
